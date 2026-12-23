@@ -94,22 +94,12 @@ flutter doctor
 5. Clique **Ativar**
 
 #### Regras de segurança do Firestore
-Após criar o banco, vá em **Regras** e cole isso:
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /gas_stations/{document=**} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-    match /price_records/{document=**} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-  }
-}
-```
+Após criar o banco, vá em **Regras** e cole o conteúdo de [`firestore.rules`](firestore.rules). Resumo:
+- leitura exige login;
+- cada usuário só cria/edita/exclui os próprios `price_records` (campo `user_id`);
+- `gas_stations` aceita criação autenticada e só permite atualizar campos de preço/promoção;
+- exclusão de posto fica bloqueada pelo app.
+
 Clique **Publicar**.
 
 ### 3.3 Configurar o Armazenamento de Fotos (Storage)
@@ -119,17 +109,8 @@ Clique **Publicar**.
 3. Aceite as regras padrão / escolha a região `us-east1`
 
 #### Regras do Storage
-```
-rules_version = '2';
-service firebase.storage {
-  match /b/{bucket}/o {
-    match /price_photos/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null;
-    }
-  }
-}
-```
+Cole o conteúdo de [`storage.rules`](storage.rules): leitura autenticada e upload apenas
+de imagens do próprio usuário (`price_photos/<posto>/<uid>_...`), com limite de 5 MB.
 
 ### 3.4 Conectar o Firebase ao App Flutter
 

@@ -1,0 +1,15 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Fotos de preço: leitura para usuários autenticados; upload apenas do próprio
+    // usuário, no caminho price_photos/<stationId>/<uid>_<timestamp>.jpg
+    match /price_photos/{stationId}/{fileName} {
+      allow read: if request.auth != null;
+
+      allow write: if request.auth != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*')
+        && fileName.matches(request.auth.uid + '_.*');
+    }
+  }
+}
